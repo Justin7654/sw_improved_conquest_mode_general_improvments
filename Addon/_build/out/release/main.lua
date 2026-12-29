@@ -1,20 +1,3 @@
---[[
-	
-Copyright 2026 Liam Matthews
-
-Licensed under the Apache License, Version 2.0 (the "License");
-you may not use this file except in compliance with the License.
-You may obtain a copy of the License at
-
-	http://www.apache.org/licenses/LICENSE-2.0
-
-Unless required by applicable law or agreed to in writing, software
-distributed under the License is distributed on an "AS IS" BASIS,
-WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
-See the License for the specific language governing permissions and
-limitations under the License.
-
-]]
  
 --[[
 	
@@ -13969,8 +13952,9 @@ function Cargo.getResupplyWeight(island) -- get the weight of the island (for re
 	-- weight by how many vehicles the island has defending
 	local weight_modifier = 1 * math.max(5 - island.defenders, 1) -- defenders
 
-	local target_island, origin_island = Objective.getIslandToAttack()
-	if origin_island.name == island.name then -- if this island the ai is using to attack from
+	local _, origin_island = Objective.getIslandToAttack() --origin_island may be nil if all the islands are controlled
+
+	if origin_island ~= nil and origin_island.name == island.name then -- if this island the ai is using to attack from
 		weight_modifier = weight_modifier * 1.2 -- increase weight
 	end
 

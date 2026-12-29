@@ -870,13 +870,19 @@ Command.registerCommand(
         d.print("addon_index: "..tostring(addon_index).." | "..tostring(true_addon_index).."\nsuccessfully found addon_index: "..tostring(is_success).." | "..tostring(true_is_success), false, 0, peer_id)
 
         -- addon data
-        local true_addon_data = s.getAddonData(true_addon_index)
-        local addon_data = s.getAddonData(addon_index)
-        d.print("file_store: "..tostring(addon_data.file_store).." | "..tostring(true_addon_data.file_store).."\nlocation_count: "..tostring(addon_data.location_count).." | "..tostring(true_addon_data.location_count).."\naddon_name: "..tostring(addon_data.name).." | "..tostring(true_addon_data.name).."\npath_id: "..tostring(addon_data.path_id).." | "..tostring(true_addon_data.path_id), false, 0, peer_id)
+		local addon_data = s.getAddonData(addon_index)
+		if true_is_success then --Only try to get true_addon_data if true_addon_index was successful to avoid errors
+        	local true_addon_data = s.getAddonData(true_addon_index)
+			-- Print the full addon data comparison
+			d.print("file_store: "..tostring(addon_data.file_store).." | "..tostring(true_addon_data.file_store).."\nlocation_count: "..tostring(addon_data.location_count).." | "..tostring(true_addon_data.location_count).."\naddon_name: "..tostring(addon_data.name).." | "..tostring(true_addon_data.name).."\npath_id: "..tostring(addon_data.path_id).." | "..tostring(true_addon_data.path_id), false, 0, peer_id)
+		else
+			-- Exclude the true_addon_data since it failed (Can be caused if the addon name got changed to something incorrect)
+			d.print("file_store: "..tostring(addon_data.file_store).." | no data\nlocation_count: "..tostring(addon_data.location_count).." | no data\naddon_name: "..tostring(addon_data.name).." | no data\npath_id: "..tostring(addon_data.path_id).." | no data", false, 0, peer_id)
+		end        
 	end,
 	"admin",
 	"",
-	"",
+	"Prints the addon_index information and addon data returned from the game",
 	{""}
 )
 

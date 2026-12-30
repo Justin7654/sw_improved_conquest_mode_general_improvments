@@ -575,7 +575,7 @@ function warningChecks(peer_id)
 	end
 
 	-- if they are in a development verison
-	if IS_DEVELOPMENT_VERSION then
+	if IS_DEVELOPMENT_VERSION and peer_id ~= -1 then
 		d.print("Hey! Thanks for using and testing a development version! Just note you will very likely experience errors!", false, 0, peer_id)
 		--d.print("VERY COOL DEBUG VERSION!", false, 0, peer_id)
 	end
@@ -917,7 +917,7 @@ function setupMain(is_world_create)
 
 			d.print("Spawn zone linking took: "..(millisecondsSince(start_time)/1000).."s", true, 0)
 						
-			d.print("setting up additional data...")
+			d.print("setting up additional data...", true, 0)
 			start_time = s.getTimeMillisec()
 
 			-- sets up their positions for sweep and prune
@@ -1125,7 +1125,7 @@ function onPlayerJoin(steam_id, name, peer_id)
 		end,
 		function(self)
 
-			d.print(("Value of addon_setup: %s"):format(tostring(addon_setup)), false, 0)
+			d.print(("Value of addon_setup: %s"):format(tostring(addon_setup)), true, 0)
 
 			local peer_id = self:getVar("peer_id")
 			local steam_id = self:getVar("steam_id")

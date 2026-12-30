@@ -357,8 +357,6 @@ function bindedSetupMain(...)
 		return
 	end
 
-	d.print(string.fromTable(binds))
-
 	-- call each callback in order
 	for bind_index = 1, #binds do
 		binds[bind_index].callback(...)

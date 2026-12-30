@@ -5340,7 +5340,6 @@ function onTick(game_ticks)
 	if not is_dlc_weapons or not g_savedata.info.setup then
 		-- Check if onCreate has set the try_addon_setup variable to true
 		if try_addon_setup then
-			d.print("Starting addon setup - is_world_create: "..tostring(try_addon_setup_world_create), true, 0)
 			setupMain(try_addon_setup_world_create)
 			try_addon_setup = false
 			try_addon_setup_world_create = false

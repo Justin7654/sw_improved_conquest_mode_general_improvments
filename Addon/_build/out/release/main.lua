@@ -8004,7 +8004,7 @@ function Setup.createVehiclePrefabs()
 						if type(vehicles_with_strategy) == "table" then
 							for i = 1, #vehicles_with_strategy do
 								vehicles_with_strategy[i].variations = {}
-								d.print("cleared prefab_data for vehicle "..vehicles_with_strategy[i].name)
+								d.print("cleared prefab_data for vehicle "..vehicles_with_strategy[i].name, true, 0)
 							end
 						end
 					end
@@ -8161,7 +8161,7 @@ function Setup.createVehiclePrefabs()
 						if table.length(constructable_vehicle_data.variations) == 0 then
 							constructable_vehicle_data.id = #g_savedata.vehicle_list
 						else
-							d.print("removing vehicle from vehicle_list with id: "..#g_savedata.vehicle_list, false, 0)
+							d.print("removing vehicle from vehicle_list with id: "..#g_savedata.vehicle_list, true, 0)
 							g_savedata.vehicle_list[#g_savedata.vehicle_list] = nil
 						end
 
@@ -11141,8 +11141,6 @@ function bindedSetupMain(...)
 		return
 	end
 
-	d.print(string.fromTable(binds))
-
 	-- call each callback in order
 	for bind_index = 1, #binds do
 		binds[bind_index].callback(...)
@@ -12479,7 +12477,7 @@ function Vehicle.spawn(requested_prefab, vehicle_type, force_spawn, specified_is
 
 	elseif requested_prefab then
 		-- *spawning specified vehicle
-		d.print(("(Vehicle.spawn is_specified: true, requested_prefab: %s, vehicle_type: %s)"):format(tostring(requested_prefab), tostring(vehicle_type)))
+		d.print(("(Vehicle.spawn is_specified: true, requested_prefab: %s, vehicle_type: %s)"):format(tostring(requested_prefab), tostring(vehicle_type)), true, 0)
 		selected_prefabs = sm.spawn(true, requested_prefab, vehicle_type)
 	else
 		-- *spawn random vehicle
@@ -21310,7 +21308,6 @@ function onTick(game_ticks)
 	if not is_dlc_weapons or not g_savedata.info.setup then
 		-- Check if onCreate has set the try_addon_setup variable to true
 		if try_addon_setup then
-			d.print("Starting addon setup - is_world_create: "..tostring(try_addon_setup_world_create), true, 0)
 			setupMain(try_addon_setup_world_create)
 			try_addon_setup = false
 			try_addon_setup_world_create = false

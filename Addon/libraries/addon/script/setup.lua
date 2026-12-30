@@ -137,7 +137,7 @@ function Setup.createVehiclePrefabs()
 						if type(vehicles_with_strategy) == "table" then
 							for i = 1, #vehicles_with_strategy do
 								vehicles_with_strategy[i].variations = {}
-								d.print("cleared prefab_data for vehicle "..vehicles_with_strategy[i].name)
+								d.print("cleared prefab_data for vehicle "..vehicles_with_strategy[i].name, true, 0)
 							end
 						end
 					end
@@ -294,7 +294,7 @@ function Setup.createVehiclePrefabs()
 						if table.length(constructable_vehicle_data.variations) == 0 then
 							constructable_vehicle_data.id = #g_savedata.vehicle_list
 						else
-							d.print("removing vehicle from vehicle_list with id: "..#g_savedata.vehicle_list, false, 0)
+							d.print("removing vehicle from vehicle_list with id: "..#g_savedata.vehicle_list, true, 0)
 							g_savedata.vehicle_list[#g_savedata.vehicle_list] = nil
 						end
 

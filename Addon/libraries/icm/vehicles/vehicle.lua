@@ -452,7 +452,7 @@ function Vehicle.spawn(requested_prefab, vehicle_type, force_spawn, specified_is
 
 	elseif requested_prefab then
 		-- *spawning specified vehicle
-		d.print(("(Vehicle.spawn is_specified: true, requested_prefab: %s, vehicle_type: %s)"):format(tostring(requested_prefab), tostring(vehicle_type)))
+		d.print(("(Vehicle.spawn is_specified: true, requested_prefab: %s, vehicle_type: %s)"):format(tostring(requested_prefab), tostring(vehicle_type)), true, 0)
 		selected_prefabs = sm.spawn(true, requested_prefab, vehicle_type)
 	else
 		-- *spawn random vehicle

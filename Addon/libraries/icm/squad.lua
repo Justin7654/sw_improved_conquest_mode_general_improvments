@@ -188,7 +188,7 @@ function Squad.addVehicle(squad, vehicle_object, force)
 	g_savedata.ai_army.squad_vehicles[vehicle_object.group_id] = squad.index
 
 	-- Init the vehicle with the squads current command
-	squadInitVehicleCommand(squad, vehicle_object)
+	Squad.initCommandOnVehicle(squad, vehicle_object)
 
 	d.print("(Squad.addVehicle) Added vehicle "..tostring(vehicle_object.group_id).." ("..vehicle_object.vehicle_type..") to squad "..tostring(squad.index), true, 0)
 
@@ -338,7 +338,7 @@ function Squad.setCommand(squad, command, ...)
 
 	-- Reinit the squad's vehicles with the new command
 	for _, vehicle_object in pairs(squad.vehicles) do
-		squadInitVehicleCommand(squad, vehicle_object)
+		Squad.initCommandOnVehicle(squad, vehicle_object)
 	end
 
 	-- Squad value cleanup ported from the original setSquadronCommand function
@@ -417,6 +417,110 @@ function Squad.getRandomReachableIsland(squad)
 		return nil
 	end
 	return reachable_islands[math.random(1, #reachable_islands)]
+end
+
+---------------------------
+--- Squad/Vehicle Command Logic
+---------------------------
+--- This applies command specific behavior to a vehicle depending on its squad command
+--- This mainly just does the pathfinding
+--- @param squad squadron? the squad it belongs to. If not given, it will fetch it automatically
+--- @param vehicle_object vehicle_object the vehicle to apply logic to
+function Squad.initCommandOnVehicle(squad, vehicle_object)
+	-- Get the squadron
+	if not squad then
+		_, squad = Squad.getSquadFromGroup(vehicle_object.group_id)
+		-- Check if the retrieval failed
+		if not squad then
+			d.print("(Squad.applyCommandToVehicle) Unable to retrieve squad! ID: "..vehicle_object.group_id, true, 1)
+			return
+		end
+	end
+	
+	-- Reset targets
+	vehicle_object.target_vehicle_id = nil
+	vehicle_object.target_player_id = nil
+
+	-- Calculate cruise altitude
+	local cruise_altitude = CRUISE_HEIGHT + (vehicle_object.group_id % 10 * 20)
+
+	if squad.command == SQUAD.COMMAND.PATROL then
+		p.resetPath(vehicle_object)
+
+		local patrol_route = {
+			{ x=0, z=1000 },
+			{ x=1000, z=0 },
+			{ x=-0, z=-1000 },
+			{ x=-1000, z=0 },
+			{ x=0, z=1000}
+		}
+		
+		local patrol_route_size = math.random(100, 600)/100
+
+		for route_index, route in pairs(patrol_route) do
+			-- Scale up the points based on the randomized route size
+			patrol_route[route_index].x = patrol_route[route_index].x * patrol_route_size
+			patrol_route[route_index].z = patrol_route[route_index].z * patrol_route_size
+
+			-- Add the path
+			p.addPath(vehicle_object, m.multiply(squad.target_island.transform, m.translation(route.x, cruise_altitude, route.z)))
+		end
+
+		d.print("Vehicle "..vehicle_object.group_id.." set to patrol "..squad.target_island.name..". Path length: "..#vehicle_object.path..", State: "..vehicle_object.state.s, true, 0)
+	elseif squad.command == SQUAD.COMMAND.ATTACK then
+		-- go to island, once island is captured the command will be cleared
+		p.resetPath(vehicle_object)
+		p.addPath(vehicle_object, m.multiply(squad.target_island.transform, m.translation(math.random(-100, 100), cruise_altitude, math.random(-100, 100))))
+	elseif squad.command == SQUAD.COMMAND.STAGE then
+		-- go to the staging island
+		p.resetPath(vehicle_object)
+		p.addPath(vehicle_object, m.multiply(squad.target_island.transform, m.translation(math.random(-500, 500), cruise_altitude, math.random(-500, 500))))
+	elseif squad.command == SQUAD.COMMAND.DEFEND then
+		-- defend island
+		p.resetPath(vehicle_object)
+		p.addPath(vehicle_object, m.multiply(squad.target_island.transform, m.translation(math.random(-500, 500), cruise_altitude, math.random(-500, 500))))
+	elseif squad.command == SQUAD.COMMAND.INVESTIGATE then
+		-- go to investigate location
+		p.resetPath(vehicle_object)
+
+		if squad.investigate_transform then
+			p.addPath(vehicle_object, m.multiply(squad.investigate_transform, m.translation(math.random(-500, 500), cruise_altitude, math.random(-500, 500))))
+		else
+			d.print("(Squad.applyCommandToVehicle) no investigate transform! squad_index: "..tostring(squad.index).." vehicle: "..tostring(vehicle_object.group_id))
+		end
+	elseif squad.command == SQUAD.COMMAND.ENGAGE then
+		-- Do nothing but reset the path, the logic for this command is elsewhere
+		p.resetPath(vehicle_object)
+	elseif squad.command == SQUAD.COMMAND.SCOUT then
+		-- Get the AI's target island and then path to it
+		-- The logic used for circling the island repeatedly is elsewhere
+		p.resetPath(vehicle_object)
+
+		target_island, _ = Objective.getIslandToAttack()
+		if target_island then
+			d.print("Scout found a target island!", true, 0)
+
+			-- Add holding route points around the target_island
+			for route_index, route in ipairs(g_holding_pattern) do
+				p.addPath(vehicle_object, m.multiply(target_island.transform, m.translation(route.x, CRUISE_HEIGHT * 2, route.z)))
+			end
+		else
+			d.print("Scout was unable to find a island to target!", true, 1)
+		end
+	elseif squad.command == SQUAD.COMMAND.RETREAT then
+		-- Command not implemented
+	elseif squad.command == SQUAD.COMMAND.NONE then
+		-- Do nothing
+	elseif squad.command == SQUAD.COMMAND.TURRET then
+		-- Do nothing but reset the path
+		p.resetPath(vehicle_object)
+	elseif squad.command == SQUAD.COMMAND.RESUPPLY then
+		-- Do nothing but reset the path, resupply logic is handled elsewhere
+		p.resetPath(vehicle_object)
+	else
+		-- Unknown command
+		d.print("(Squad.applyCommandToVehicle) Squad "..tostring(squad.index).." has unknown command: "..tostring(squad.command), false, 1)
+	end
 end
 
 ---------------------------

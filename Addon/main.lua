@@ -1603,7 +1603,7 @@ function onCharacterPrepared(object_id, vehicle_id, seat_name)
 	if #vehicle_object._prepared_survivors == #vehicle_object.survivors then
 		vehicle_object._prepared_survivors = nil
 		d.print("(onCharacterPrepared) all characters prepared!", true, 0)
-		squadInitVehicleCommand(squad, vehicle_object) -- init their commands
+		Squad.initCommandOnVehicle(squad, vehicle_object) -- init their commands
 	end
 end
 
@@ -2658,7 +2658,7 @@ function tickSquadrons(game_ticks)
 								g_savedata.ai_army.squadrons[RESUPPLY_SQUAD_INDEX].command = SQUAD.COMMAND.RESUPPLY
 							end
 
-							squadInitVehicleCommand(squad, vehicle_object)
+							Squad.initCommandOnVehicle(squad, vehicle_object)
 						end
 					elseif isVehicleNeedsResupply(main_vehicle_id, "AI_NO_MORE_MISSILE") then -- if its out of missiles, then kill it
 						if not vehicle_object.is_killed then
@@ -3129,19 +3129,19 @@ function tickSquadrons(game_ticks)
 			elseif squad.command == SQUAD.COMMAND.STAGE then
 				for vehicle_id, vehicle_object in pairs(squad.vehicles) do
 					if vehicle_object.vehicle_type == VEHICLE.TYPE.BOAT and vehicle_object.state.s == VEHICLE.STATE.HOLDING then
-						squadInitVehicleCommand(squad, vehicle_object)
+						Squad.initCommandOnVehicle(squad, vehicle_object)
 					end
 				end
 			elseif squad.command == SQUAD.COMMAND.ATTACK then
 				for vehicle_id, vehicle_object in pairs(squad.vehicles) do
 					if vehicle_object.vehicle_type == VEHICLE.TYPE.BOAT and vehicle_object.state.s == VEHICLE.STATE.HOLDING then
-						squadInitVehicleCommand(squad, vehicle_object)
+						Squad.initCommandOnVehicle(squad, vehicle_object)
 					end
 				end
 			elseif squad.command == SQUAD.COMMAND.DEFEND then
 				for vehicle_id, vehicle_object in pairs(squad.vehicles) do
 					if vehicle_object.vehicle_type == VEHICLE.TYPE.BOAT and vehicle_object.state.s == VEHICLE.STATE.HOLDING then
-						squadInitVehicleCommand(squad, vehicle_object)
+						Squad.initCommandOnVehicle(squad, vehicle_object)
 					end
 				end
 
@@ -5537,7 +5537,7 @@ function setSquadCommand(squad, command)
 				squad.command = command
 			
 				for vehicle_id, vehicle_object in pairs(squad.vehicles) do
-					squadInitVehicleCommand(squad, vehicle_object)
+					Squad.initCommandOnVehicle(squad, vehicle_object)
 				end
 
 				if squad.command == SQUAD.COMMAND.NONE then
@@ -5555,8 +5555,10 @@ function setSquadCommand(squad, command)
 	return false
 end
 
+--- Depricated: use squad.initCommandOnVehicle instead
 --- @param squad squadron
 --- @param vehicle_object vehicle_object
+--- @deprecated
 function squadInitVehicleCommand(squad, vehicle_object)
 	vehicle_object.target_vehicle_id = nil
 	vehicle_object.target_player_id = nil

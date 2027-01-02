@@ -135,7 +135,7 @@ explosion_depths = {
 	turret = -999
 }
 
-DEFAULT_SPAWNING_DISTANCE = 10 -- the fallback option for how far a vehicle must be away from another in order to not collide, highly reccomended to set tag
+DEFAULT_SPAWNING_DISTANCE = 10 -- the fallback option for how far a vehicle must be away from another in order to not collide, highly recommended to set tag
 
 CRUISE_HEIGHT = 300
 built_locations = {}
@@ -354,7 +354,7 @@ g_savedata = {
 			needs_setup_on_reload = true,
 			stack = {}, -- the stack of function calls.
 			stack_size = 0, -- the size of the stack, used so we don't actually have to remove things from the stack to save on performance.
-			funct_names = {}, -- the names of the functions in the stack, so we can use numberical ids in the stack instead for performance and memory usage.
+			funct_names = {}, -- the names of the functions in the stack, so we can use numerical ids in the stack instead for performance and memory usage.
 			funct_count = 0 -- the total number of functions, used to optimise the setup phase for tracebacks.
 		}
 	},
@@ -11497,9 +11497,9 @@ Squad = {}
 ---@field vehicle_type VEHICLE_TYPE the vehicle type this squadron is made up of
 ---@field role string the role this squadron has
 ---@field vehicles table<integer, vehicle_object> the vehicles in this squadron
----@field target_island ISLAND? the island this squadron is targetting
----@field target_vehicles table<integer, TargetVehicle>|nil the vehicles this squadron is targetting
----@field target_players table<integer, TargetPlayer>|nil the players this squadron is targetting
+---@field target_island ISLAND? the island this squadron is targeting
+---@field target_vehicles table<integer, TargetVehicle>|nil the vehicles this squadron is targeting
+---@field target_players table<integer, TargetPlayer>|nil the players this squadron is targeting
 ---@field investigate_transform SWMatrix|nil the transform this squadron is investigating *(only set when command is INVESTIGATE)*
 
 --[[
@@ -11799,7 +11799,7 @@ function Squad.setCommand(squad, command, ...)
 	-- Change the squad's command
 	squad.command = command
 
-	-- Reinit the squad's vehicles with the new command
+	-- Reinitialize the squad's vehicles with the new command
 	for _, vehicle_object in pairs(squad.vehicles) do
 		Squad.initCommandOnVehicle(squad, vehicle_object)
 	end
@@ -12014,7 +12014,7 @@ function Squad.canJoinSquad(squad, vehicle_object)
 		return false
 	end
 	
-	-- Land vehicles must be able be access eachother (ie, a vehicle in arid cant join a squad in sawyer)
+	-- Land vehicles must be able be access each other (ie, a vehicle in arid cant join a squad in sawyer)
 	if squad.vehicle_type == VEHICLE.TYPE.LAND then
 		-- Get the squad leader, if there is no squad leader then skip this check
 		local squad_leader = Squad.getLeader(squad)
@@ -12109,25 +12109,25 @@ end
 --- @return squadron? squad the best squad for the vehicle to join, nil if no valid squads were found
 function Squad.getBestSquadForVehicle(vehicle_object)
 	-- Gets the squads which can be joined and is the smallest in the world
-	local canidates = {}
+	local candidates = {}
 	local smallest_size = math.huge
 	for _, squad in pairs(g_savedata.ai_army.squadrons) do
 		if Squad.canJoinSquad(squad, vehicle_object) then
 			if #squad.vehicles < smallest_size then
 				smallest_size = #squad.vehicles
-				canidates = {}
+				candidates = {}
 			end
-			table.insert(canidates, squad)
+			table.insert(candidates, squad)
 		end
 	end
 
-	if #canidates <= 0 then
+	if #candidates <= 0 then
 		return nil
 	end
 
 	-- Sort by distance to the vehicle
 	local vehicle_transform = vehicle_object.transform
-	table.sort(canidates, function(a, b)
+	table.sort(candidates, function(a, b)
 		local a_leader = Squad.getLeader(a)
 		local b_leader = Squad.getLeader(b)
 		if not a_leader then return false end -- Force it to the end if invalid for some reason
@@ -12137,8 +12137,8 @@ function Squad.getBestSquadForVehicle(vehicle_object)
 		return a_distance < b_distance
 	end)
 
-	-- Return the closest canidate
-	return canidates[1]
+	-- Return the closest candidate
+	return candidates[1]
 end
 ---@diagnostic disable: inject-field
 -- required libraries
@@ -16503,7 +16503,7 @@ end
 function setupRules()
 	d.print("Setting up rules...", true, 0)
 	--* holds non configurable settings
-	--* made to make all the rules to be in one organised consistant place
+	--* made to make all the rules to be in one organised consistent place
 	RULES = {
 		LOGISTICS = { --? for the logistics/cargo AI
 			CARGO = { --? cargo specific rules
@@ -16584,7 +16584,7 @@ function setupRules()
 			CAPTURE_TIME = {
 				min = {
 					value = 0,
-					message = "all of the islands to constantly switch factions, creating a huge tps drop due to the amount of notifcation windows, or for no islands to be capturable, or for all islands to be suddenly given to the player."
+					message = "all of the islands to constantly switch factions, creating a huge tps drop due to the amount of notification windows, or for no islands to be capturable, or for all islands to be suddenly given to the player."
 				},
 				max = nil,
 				input_multiplier = time.minute
@@ -16646,7 +16646,7 @@ function warningChecks(peer_id)
 		d.print("ERROR: The AI Paths addon was left disabled! This addon uses it for pathfinding for the ships, you may have issues with the ship's pathfinding! Please make a new world with the \"AI Paths\" Addon enabled", false, 1, peer_id)
 	end
 
-	-- if they are in a development verison
+	-- if they are in a development version
 	if IS_DEVELOPMENT_VERSION and peer_id ~= -1 then
 		d.print("Hey! Thanks for using and testing a development version! Just note you will very likely experience errors!", false, 0, peer_id)
 		--d.print("VERY COOL DEBUG VERSION!", false, 0, peer_id)
@@ -16658,9 +16658,9 @@ function warningChecks(peer_id)
 		d.print("ERROR: world seems to be outdated, this shouldn't be possible!", false, 1, peer_id)
 		--[[
 		if IS_COMPATIBLE_WITH_OLDER_VERSIONS == "FALSE" then
-			d.print("WARNING: This world is outdated, and this version has been marked as uncompatible with older worlds! If you encounter any errors, try using \"?impwep full_reload\", however this command is very dangerous, and theres no guarentees it will fix the issue", false, 1, peer_id)
+			d.print("WARNING: This world is outdated, and this version has been marked as incompatible with older worlds! If you encounter any errors, try using \"?impwep full_reload\", however this command is very dangerous, and theres no guarantees it will fix the issue", false, 1, peer_id)
 		elseif IS_COMPATIBLE_WITH_OLDER_VERSIONS == "FULL_RELOAD" then
-			d.print("WARNING: This world is outdated, and this version has been marked as uncompatible with older worlds! However, this is fixable via ?impwep full_reload (tested).", false, 1, peer_id)
+			d.print("WARNING: This world is outdated, and this version has been marked as incompatible with older worlds! However, this is fixable via ?impwep full_reload (tested).", false, 1, peer_id)
 		end
 	end]]
 
@@ -16731,7 +16731,7 @@ function onCreate(is_world_create)
 	ac.executeOnReply( -- setup world after 1 tick, to prevent issues with the addon indexes getting mixed up
 		SHORT_ADDON_NAME, -- addon we're expecting the reply from
 		"onCreate()", -- the message content
-		0, -- the port to recieve this from
+		0, -- the port to receive this from
 		function()
 			setupMain(is_world_create)
 		end, -- function to execute when we get the reply
@@ -17105,7 +17105,7 @@ function captureIsland(island, override, peer_id)
 		end
 	end
 
-	-- set it to the override, otherwise if its supposted to be capped then set it to the specified, otherwise set it to ignore
+	-- set it to the override, otherwise if its supposed to be capped then set it to the specified, otherwise set it to ignore
 	faction_to_set = override or faction_to_set or "ignore"
 
 	-- set it to ai
@@ -17755,7 +17755,7 @@ function onVehicleLoad(vehicle_id)
 
 		-- check to make sure no vehicles are too close, as this could result in them spawning inside each other
 		local vehicles_spawning_distance = vehicle_object.spawning_transform.distance or DEFAULT_SPAWNING_DISTANCE
-		local nearby_ai_vehicles = SpatialGrid.query(ai_vehicles_grid, vehicle_object.transform[13], vehicle_object.transform[15], math.max(vehicles_spawning_distance, 200)) --Use a large query radius because we dont know what the other vehicles spawning_distance is
+		local nearby_ai_vehicles = SpatialGrid.query(ai_vehicles_grid, vehicle_object.transform[13], vehicle_object.transform[15], math.max(vehicles_spawning_distance, 200)) --Use a large query radius because we don't know what the other vehicles spawning_distance is
 		for _, checking_group_id in pairs(nearby_ai_vehicles) do
 			if checking_group_id ~= group_id then
 				checking_vehicle_object, _, _ = Squad.getVehicle(checking_group_id)
@@ -17801,7 +17801,7 @@ function onVehicleLoad(vehicle_id)
 			
 			--Reset the vehicle state and reload					
 			if main_vehicle_id then
-				-- resetVehicleState current issues: it unseats all its crew, and other bodys inside it like missiles or torpedos will fall out or end up glitched inside it.
+				-- resetVehicleState current issues: it unseats all its crew, and other bodys inside it like missiles or torpedoes will fall out or end up glitched inside it.
 				-- also only works when the vehicles loaded
 				-- s.resetVehicleState(main_vehicle_id)
 				reload(main_vehicle_id)
@@ -17824,10 +17824,10 @@ function tickGamemode(game_ticks)
 			if isTickID(vehicle_index, time.second*10) then -- every 10 seconds
 				local has_island = false
 				-- checks to make sure the target vehicle is valid
-				if not vehicle_object.is_killed -- makes sure the vehicle isnt dead
+				if not vehicle_object.is_killed -- makes sure the vehicle isn't dead
 					and vehicle_object.role ~= "scout" -- makes sure the vehicle isn't a scout vehicle
 					and vehicle_object.role ~= "cargo" -- makes sure the vehicle isn't a cargo vehicle
-					and squad.command ~= SQUAD.COMMAND.RESUPPLY -- makes sure the squad isnt resupplying
+					and squad.command ~= SQUAD.COMMAND.RESUPPLY -- makes sure the squad isn't resupplying
 					then
 					
 					if squad.target_island then -- makes sure it has a target island
@@ -17836,7 +17836,7 @@ function tickGamemode(game_ticks)
 					end
 				end
 
-				if not has_island then -- if it doesnt have a matching island
+				if not has_island then -- if it doesn't have a matching island
 					if g_savedata.sweep_and_prune.ai_pairs[vehicle_object.group_id] then -- checks if it is in the pre_pairs table
 						g_savedata.sweep_and_prune.ai_pairs[vehicle_object.group_id] = nil -- removes it from the pre_pairs table
 					end
@@ -18506,10 +18506,10 @@ function tickAI(game_ticks)
 				if reachable_island ~= nil then
 					if (g_count_patrol / g_count_squads) < 0.5 then
 						g_count_patrol = g_count_patrol + 1
-						d.print("Assigining squad "..squad_index.." to patrol", true, 0)
+						d.print("Assigning squad "..squad_index.." to patrol", true, 0)
 						setSquadCommandPatrol(squad, reachable_island)
 					else
-						d.print("Too much patroling so not assigning squad "..squad_index.." to patrol", true, 0)
+						d.print("Too much patrolling so not assigning squad "..squad_index.." to patrol", true, 0)
 						setSquadCommandDefend(squad, reachable_island)
 					end
 				else
@@ -20645,7 +20645,7 @@ function tickCargo(game_ticks)
 					d.print("(tickCargo) Island best to resupply the island: "..resupplier_island.name, true, 0)
 					local best_route = Cargo.getBestRoute(resupplier_island, resupply_island)
 					if not best_route[1] then
-						d.print("best route doesnt exist?", true, 1)
+						d.print("best route doesn't exist?", true, 1)
 					else
 
 						-- parse the route
@@ -20884,11 +20884,11 @@ function tickCargoVehicles(game_ticks)
 						table.remove(cargo_vehicle.route_data, 1)
 						d.print("transferring cargo", true, 0)
 					end
-				-- if the cargo vehicle is in the transfering stage
+				-- if the cargo vehicle is in the transferring stage
 				elseif cargo_vehicle.route_status == 2 then
-					-- if its transfering to the next vehicle
+					-- if its transferring to the next vehicle
 					if cargo_vehicle.route_data[1] then
-						-- spawn it if it doesnt already exist
+						-- spawn it if it doesn't already exist
 						local new_cargo_vehicle = nil
 						for next_cargo_vehicle_index, next_cargo_vehicle in pairs(g_savedata.cargo_vehicles) do
 							if next_cargo_vehicle.vehicle_data.name == cargo_vehicle.route_data[1].transport_method.name then
@@ -20973,7 +20973,7 @@ function tickCargoVehicles(game_ticks)
 								end
 							end
 						end
-					-- if its transfering to the island which needed the resupply
+					-- if its transferring to the island which needed the resupply
 					else
 						local transfer_complete, transfer_complete_reason = Cargo.transfer(cargo_vehicle.resupply_island, cargo_vehicle.vehicle_data, cargo_vehicle.requested_cargo, RULES.LOGISTICS.CARGO.transfer_time, cargo_vehicle_tickrate)
 						
@@ -21016,7 +21016,6 @@ function tickControls(game_ticks)
 
 			--? is the vehicle killed
 			if vehicle_object.is_killed then
-				--d.print("you are dead, no big suprise.")
 				goto break_control_vehicle
 			end
 
@@ -21027,7 +21026,7 @@ function tickControls(game_ticks)
 				goto break_control_vehicle
 			end
 
-			--? is the driver incapcitated, dead or non existant
+			--? is the driver incapacitated, dead or non existent
 			local driver_data = s.getCharacterData(vehicle_object.survivors[1])
 			if not driver_data or driver_data.dead or driver_data.incapacitated then
 				--d.print("driver not exist, or is dead, or is incapacitated")
@@ -21242,7 +21241,7 @@ function tickControls(game_ticks)
 					speed = -speed
 				end
 
-				-- we keep this seperate, in case its stuck on a wall behind while reverse turning
+				-- we keep this separate, in case its stuck on a wall behind while reverse turning
 				if vehicle_object.driving.reverse_timer >= reverse_timer_max/2 then
 					ad = -ad * 2
 					speed = -speed
@@ -21444,7 +21443,7 @@ function onTick(game_ticks)
 
 	d.startProfiler("onTick()", true)
 
-	-- Cleans invalid vehicles, if any vehicles have invalid positions (0, 0, 0) (non existant), they get killed and deleted.
+	-- Cleans invalid vehicles, if any vehicles have invalid positions (0, 0, 0) (non existent), they get killed and deleted.
 	tickVehicleCleaner()
 
 	tickUpdateVehicleData(game_ticks)

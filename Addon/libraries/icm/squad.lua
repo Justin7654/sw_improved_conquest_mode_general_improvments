@@ -34,9 +34,9 @@ Squad = {}
 ---@field vehicle_type VEHICLE_TYPE the vehicle type this squadron is made up of
 ---@field role string the role this squadron has
 ---@field vehicles table<integer, vehicle_object> the vehicles in this squadron
----@field target_island ISLAND? the island this squadron is targetting
----@field target_vehicles table<integer, TargetVehicle>|nil the vehicles this squadron is targetting
----@field target_players table<integer, TargetPlayer>|nil the players this squadron is targetting
+---@field target_island ISLAND? the island this squadron is targeting
+---@field target_vehicles table<integer, TargetVehicle>|nil the vehicles this squadron is targeting
+---@field target_players table<integer, TargetPlayer>|nil the players this squadron is targeting
 ---@field investigate_transform SWMatrix|nil the transform this squadron is investigating *(only set when command is INVESTIGATE)*
 
 --[[
@@ -336,7 +336,7 @@ function Squad.setCommand(squad, command, ...)
 	-- Change the squad's command
 	squad.command = command
 
-	-- Reinit the squad's vehicles with the new command
+	-- Reinitialize the squad's vehicles with the new command
 	for _, vehicle_object in pairs(squad.vehicles) do
 		Squad.initCommandOnVehicle(squad, vehicle_object)
 	end
@@ -551,7 +551,7 @@ function Squad.canJoinSquad(squad, vehicle_object)
 		return false
 	end
 	
-	-- Land vehicles must be able be access eachother (ie, a vehicle in arid cant join a squad in sawyer)
+	-- Land vehicles must be able be access each other (ie, a vehicle in arid cant join a squad in sawyer)
 	if squad.vehicle_type == VEHICLE.TYPE.LAND then
 		-- Get the squad leader, if there is no squad leader then skip this check
 		local squad_leader = Squad.getLeader(squad)
@@ -646,25 +646,25 @@ end
 --- @return squadron? squad the best squad for the vehicle to join, nil if no valid squads were found
 function Squad.getBestSquadForVehicle(vehicle_object)
 	-- Gets the squads which can be joined and is the smallest in the world
-	local canidates = {}
+	local candidates = {}
 	local smallest_size = math.huge
 	for _, squad in pairs(g_savedata.ai_army.squadrons) do
 		if Squad.canJoinSquad(squad, vehicle_object) then
 			if #squad.vehicles < smallest_size then
 				smallest_size = #squad.vehicles
-				canidates = {}
+				candidates = {}
 			end
-			table.insert(canidates, squad)
+			table.insert(candidates, squad)
 		end
 	end
 
-	if #canidates <= 0 then
+	if #candidates <= 0 then
 		return nil
 	end
 
 	-- Sort by distance to the vehicle
 	local vehicle_transform = vehicle_object.transform
-	table.sort(canidates, function(a, b)
+	table.sort(candidates, function(a, b)
 		local a_leader = Squad.getLeader(a)
 		local b_leader = Squad.getLeader(b)
 		if not a_leader then return false end -- Force it to the end if invalid for some reason
@@ -674,6 +674,6 @@ function Squad.getBestSquadForVehicle(vehicle_object)
 		return a_distance < b_distance
 	end)
 
-	-- Return the closest canidate
-	return canidates[1]
+	-- Return the closest candidate
+	return candidates[1]
 end

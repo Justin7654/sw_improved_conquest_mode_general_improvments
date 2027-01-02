@@ -2186,14 +2186,14 @@ function tickAI(game_ticks)
 				local squad_vision = squadGetVisionData(squad)
 				if squad.command ~= SQUAD.COMMAND.SCOUT then
 					if squad.command ~= SQUAD.COMMAND.ENGAGE and squad_vision:is_engage() then
-						setSquadCommandEngage(squad)
+						Squad.setCommand(squad, SQUAD.COMMAND.ENGAGE)
 					elseif squad.command ~= SQUAD.COMMAND.INVESTIGATE and squad_vision:is_investigate() then
 						if #squad_vision.investigate_players > 0 then
 							local investigate_player = squad_vision:getBestInvestigatePlayer()
-							setSquadCommandInvestigate(squad, investigate_player.obj.last_known_pos)
+							Squad.setCommand(squad, SQUAD.COMMAND.INVESTIGATE, investigate_player.obj.last_known_pos)
 						elseif #squad_vision.investigate_vehicles > 0 then
 							local investigate_vehicle = squad_vision:getBestInvestigateVehicle()
-							setSquadCommandInvestigate(squad, investigate_vehicle.obj.last_known_pos)
+							Squad.setCommand(squad, SQUAD.COMMAND.INVESTIGATE, investigate_vehicle.obj.last_known_pos)
 						end
 					end
 				end
@@ -2224,7 +2224,7 @@ function tickAI(game_ticks)
 		-- logic for attacking an island
 		local objective_island, ally_island = Objective.getIslandToAttack()
 
-		if objective_island == nil then
+		if objective_island == nil or ally_island == nil then
 			g_savedata.is_attack = false
 		else
 			if g_savedata.is_attack == false then
@@ -2306,10 +2306,10 @@ function tickAI(game_ticks)
 										if Squad.canAccessIsland(squad, ally_island) and Squad.canAccessIsland(squad, objective_island) then
 											if squad.vehicle_type == VEHICLE.TYPE.BOAT then
 												boats_total = boats_total + 1
-												setSquadCommandStage(squad, objective_island)
+												Squad.setCommand(squad, SQUAD.COMMAND.STAGE, objective_island)
 											else
 												air_total = air_total + 1
-												setSquadCommandStage(squad, ally_island)
+												Squad.setCommand(squad, SQUAD.COMMAND.STAGE, ally_island)
 											end
 										end
 									end
@@ -2334,7 +2334,9 @@ function tickAI(game_ticks)
 								elseif squad.command == SQUAD.COMMAND.ATTACK then
 									if squad.target_island.faction == ISLAND.FACTION.AI then
 										-- if they are targeting their own island
-										squad.target_island = objective_island
+										d.print("Reset squad "..tostring(squad.index).. " to attack current objective_island ("..objective_island.name..") because it was attacking an AI island ("..squad.target_island.name..")", true, 0)
+										Squad.setCommand(squad, SQUAD.COMMAND.ATTACK, objective_island)
+										--squad.target_island = objective_island
 									end
 								end
 							end
@@ -2384,7 +2386,7 @@ function tickAI(game_ticks)
 										objective_island.is_scouting = true
 										for squad_index, squad in pairs(g_savedata.ai_army.squadrons) do
 											if squad.command == SQUAD.COMMAND.SCOUT then
-												setSquadCommandScout(squad)
+												Squad.setCommand(squad, SQUAD.COMMAND.SCOUT)
 											end
 										end
 									else
@@ -2393,7 +2395,7 @@ function tickAI(game_ticks)
 								end
 							elseif not_scouting and squad_to_set then -- if the scout was just set to a different command
 								-- then we want to set it back to scouting
-								setSquadCommandScout(g_savedata.ai_army.squadrons[squad_to_set])
+								Squad.setCommand(g_savedata.ai_army.squadrons[squad_to_set], SQUAD.COMMAND.SCOUT)
 							end
 						end
 					end
@@ -2401,8 +2403,7 @@ function tickAI(game_ticks)
 					if objective_island.is_scouting then -- if theres still a scout plane scouting the island
 						for squad_index, squad in pairs(g_savedata.ai_army.squadrons) do
 							if squad.command == SQUAD.COMMAND.SCOUT then
-								squad.target_island = ally_island
-								Squad.setCommand(squad, SQUAD.COMMAND.DEFEND)
+								Squad.setCommand(squad, SQUAD.COMMAND.DEFEND, ally_island)
 								objective_island.is_scouting = false
 							end
 						end
@@ -2417,7 +2418,7 @@ function tickAI(game_ticks)
 					for squad_index, squad in pairs(g_savedata.ai_army.squadrons) do
 						if squad.command == SQUAD.COMMAND.ATTACK then
 							if squad.vehicle_type == VEHICLE.TYPE.BOAT and not Tags.has(objective_island.tags, "no-access=boat") and not Tags.has(ally_island.tags, "no-access=boat") or squad.vehicle_type ~= VEHICLE.TYPE.BOAT then
-								setSquadCommandStage(squad, ally_island)
+								Squad.setCommand(squad, SQUAD.COMMAND.STAGE, ally_island)
 							end
 						end
 					end
@@ -2435,10 +2436,10 @@ function tickAI(game_ticks)
 					if (g_count_patrol / g_count_squads) < 0.5 then
 						g_count_patrol = g_count_patrol + 1
 						d.print("Assigning squad "..squad_index.." to patrol", true, 0)
-						setSquadCommandPatrol(squad, reachable_island)
+						Squad.setCommand(squad, SQUAD.COMMAND.PATROL, reachable_island)
 					else
 						d.print("Too much patrolling so not assigning squad "..squad_index.." to patrol", true, 0)
-						setSquadCommandDefend(squad, reachable_island)
+						Squad.setCommand(squad, SQUAD.COMMAND.DEFEND, reachable_island)
 					end
 				else
 					setSquadCommandPatrol(squad, g_savedata.ai_base_island)
@@ -3811,7 +3812,7 @@ function tickVehicles(game_ticks)
 					if target_island then -- makes sure there is a target island
 						if g_savedata.ai_knowledge.scout[target_island.name].scouted < scout_requirement then
 							if #vehicle_object.path == 0 then -- if its finishing circling the island
-								setSquadCommandScout(squad)
+								commandSetSuccess = Squad.setCommand(squad, SQUAD.COMMAND.SCOUT) --TODO: Remove, this does nothing
 							end
 							local attack_target_island, attack_origin_island = Objective.getIslandToAttack()
 							if m.xzDistance(vehicle_object.transform, target_island.transform) <= vehicle_object.vision.radius then
@@ -3833,7 +3834,7 @@ function tickVehicles(game_ticks)
 							end
 						end
 					else
-						setSquadCommandDefend(squad, g_savedata.ai_base_island)
+						Squad.setCommand(squad, SQUAD.COMMAND.DEFEND, g_savedata.ai_base_island)
 					end
 				end
 
@@ -5482,6 +5483,7 @@ end
 
 --- @param squad squadron
 --- @param target_island ISLAND
+--- @deprecated
 function setSquadCommandPatrol(squad, target_island)
 	squad.target_island = target_island
 	Squad.setCommand(squad, SQUAD.COMMAND.PATROL)
@@ -5489,6 +5491,7 @@ end
 
 --- @param squad squadron
 --- @param target_island ISLAND
+--- @deprecated
 function setSquadCommandStage(squad, target_island)
 	squad.target_island = target_island
 	Squad.setCommand(squad, SQUAD.COMMAND.STAGE)
@@ -5496,6 +5499,7 @@ end
 
 --- @param squad squadron
 --- @param target_island ISLAND
+--- @deprecated
 function setSquadCommandAttack(squad, target_island)
 	squad.target_island = target_island
 	Squad.setCommand(squad, SQUAD.COMMAND.ATTACK)
@@ -5503,24 +5507,28 @@ end
 
 --- @param squad squadron
 --- @param target_island ISLAND
+--- @deprecated
 function setSquadCommandDefend(squad, target_island)
 	squad.target_island = target_island
 	Squad.setCommand(squad, SQUAD.COMMAND.DEFEND)
 end
 
 --- @param squad squadron
+--- @deprecated
 function setSquadCommandEngage(squad)
 	Squad.setCommand(squad, SQUAD.COMMAND.ENGAGE)
 end
 
 --- @param squad squadron
 --- @param investigate_transform SWMatrix
+--- @deprecated
 function setSquadCommandInvestigate(squad, investigate_transform)
 	squad.investigate_transform = investigate_transform
 	Squad.setCommand(squad, SQUAD.COMMAND.INVESTIGATE)
 end
 
 --- @param squad squadron
+--- @depricated
 function setSquadCommandScout(squad)
 	Squad.setCommand(squad, SQUAD.COMMAND.SCOUT)
 end

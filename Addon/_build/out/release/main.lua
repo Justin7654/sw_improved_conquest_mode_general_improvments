@@ -11762,9 +11762,6 @@ function Squad.setCommand(squad, command, ...)
 	end
 
 	local old_command = squad.command
-	if old_command == command then
-		return false
-	end
 
 	-- Scouts can only be changed to defend
 	if old_command == SQUAD.COMMAND.SCOUT and command ~= SQUAD.COMMAND.DEFEND then
@@ -11776,9 +11773,8 @@ function Squad.setCommand(squad, command, ...)
 		return false
 	end
 
-	-- The squad is able to be set to the new command
 	-- Before setting the new command, first check for extra parameters for the command
-	-- Check if theres anything in ...
+	local params_are_the_same = true
 	local extra_params = {...}
 	if #extra_params > 0 then
 		-- Decide what to do based on the command
@@ -11789,11 +11785,19 @@ function Squad.setCommand(squad, command, ...)
 			[SQUAD.COMMAND.PATROL] = "target_island",
 			[SQUAD.COMMAND.INVESTIGATE] = "investigate_transform"
 		}
-		if COMMAND_PARAM_MAP[command] then
-			squad[COMMAND_PARAM_MAP[command]] = extra_params[1]
+		local param_name = COMMAND_PARAM_MAP[command]
+		if param_name then
+			params_are_the_same = squad[param_name] == extra_params[1] --Does not need to be correct when the old and new command is different
+			squad[param_name] = extra_params[1]
 		else
 			d.print("(Squad.setCommand) Unhandled extra parameter for command "..tostring(command), true, 1)
 		end
+	end
+
+	-- Last part of input validation:
+	-- Check if this command is already set and the params are the same as the old
+	if old_command == command and params_are_the_same then
+		return false
 	end
 
 	-- Change the squad's command
